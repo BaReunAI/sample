@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 강사 | 생성형 AI 전문 교육</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --cream: #ede7d9;
+    --gold: #c8973a;
+    --gold-light: #e8b85a;
+    --rust: #b84c2a;
+    --sage: #4a6741;
+    --muted: #7a7265;
+    --line: rgba(15,14,12,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    mix-blend-mode: multiply;
+  }
+  .cursor-follower {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.3s ease;
+    mix-blend-mode: multiply;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.4rem 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: all 0.4s ease;
+    mix-blend-mode: normal;
+  }
+  nav.scrolled {
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-logo {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 0.6rem 1.4rem;
+    text-decoration: none;
+    transition: all 0.25s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--ink); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { display: block; width: 24px; height: 1.5px; background: var(--ink); transition: all 0.3s; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10rem 5vw 5rem 8vw;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(2.8rem, 5vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.8rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--gold);
+    position: relative;
+  }
+  .hero-title em::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 2.8rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 2.2rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease;
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-primary:hover { color: var(--ink); }
+  .btn-secondary {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 2px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { color: var(--gold); border-color: var(--gold); }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    opacity: 0;
+    animation: fadeUp 0.8s 1.1s forwards;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 0.2rem; }
+  .stat-num {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .hero-right {
+    position: relative;
+    background: var(--cream);
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(200,151,58,0.12) 100%);
+  }
+  .hero-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-portrait {
+    width: 70%;
+    max-width: 360px;
+    aspect-ratio: 3/4;
+    background: linear-gradient(160deg, #d4c9b5 0%, #b8a98a 100%);
+    position: relative;
+    margin-top: 4rem;
+  }
+  .hero-portrait::before {
+    content: '';
+    position: absolute;
+    inset: -12px -12px 12px 12px;
+    border: 1.5px solid var(--gold);
+    z-index: -1;
+  }
+  .floating-tag {
+    position: absolute;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.6rem 1rem;
+    font-size: 0.72rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.08em;
+    animation: float 4s ease-in-out infinite;
+  }
+  .floating-tag:nth-child(2) { top: 20%; right: 5%; animation-delay: 0.5s; }
+  .floating-tag:nth-child(3) { bottom: 30%; left: 5%; animation-delay: 1.2s; background: var(--gold); color: var(--ink); }
+  .hero-decor-line {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold) 40%, transparent);
+    opacity: 0.4;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* SECTION BASE */
+  section { padding: 7rem 5vw; }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .section-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.2rem;
+  }
+  .section-sub {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--muted);
+    max-width: 560px;
+  }
+
+  /* ABOUT */
+  #about {
+    background: var(--ink);
+    color: var(--paper);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vw;
+    align-items: center;
+    padding: 7rem 8vw;
+  }
+  #about .section-title { color: var(--paper); }
+  #about .section-label { color: var(--gold); }
+  #about .section-sub { color: rgba(245,240,232,0.65); }
+  .about-list {
+    list-style: none;
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .about-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.8);
+  }
+  .about-list li::before {
+    content: '◆';
+    color: var(--gold);
+    font-size: 0.6rem;
+    margin-top: 0.4rem;
+    flex-shrink: 0;
+  }
+  .about-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    background: rgba(255,255,255,0.08);
+  }
+  .about-card {
+    background: rgba(245,240,232,0.04);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: background 0.25s;
+  }
+  .about-card:hover { background: rgba(200,151,58,0.1); }
+  .about-card-icon {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .about-card h4 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--paper);
+  }
+  .about-card p {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.55);
+  }
+
+  /* COURSES */
+  #courses { background: var(--paper); }
+  .courses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--line);
+  }
+  .course-card {
+    background: var(--paper);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: none;
+  }
+  .course-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+  }
+  .course-card:hover::before { transform: scaleX(1); }
+  .course-card:hover { background: var(--cream); transform: translateY(-4px); }
+  .course-level {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .course-level-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+  .course-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.8rem;
+  }
+  .course-desc {
+    font-size: 0.85rem;
+    line-height: 1.75;
+    color: var(--muted);
+    margin-bottom: 1.8rem;
+  }
+  .course-meta {
+    display: flex;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .course-meta-item {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .course-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.8rem;
+  }
+  .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: transparent;
+    transition: all 0.2s;
+  }
+  .course-card:hover .tag { border-color: var(--gold); color: var(--ink); }
+  .course-link {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 2px;
+    transition: all 0.2s;
+  }
+  .course-link:hover { color: var(--gold); border-color: var(--gold); }
+  .course-link .arrow { transition: transform 0.2s; }
+  .course-link:hover .arrow { transform: translateX(4px); }
+
+  /* PROCESS */
+  #process {
+    background: var(--cream);
+    padding: 7rem 8vw;
+  }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 4rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 12.5%; right: 12.5%;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), var(--gold-light), var(--gold));
+    opacity: 0.4;
+  }
+  .process-step {
+    padding: 0 2rem;
+    text-align: center;
+    position: relative;
+  }
+  .step-num {
+    width: 56px; height: 56px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    background: var(--cream);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .process-step:hover .step-num {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .step-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+  }
+  .step-desc { font-size: 0.82rem; line-height: 1.7; color: var(--muted); }
+
+  /* TESTIMONIALS */
+  #testimonials { background: var(--paper); padding: 7rem 8vw; }
+  .testimonials-header { margin-bottom: 4rem; }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .testimonial-card {
+    background: var(--cream);
+    padding: 2.5rem;
+    position: relative;
+    transition: transform 0.3s;
+    cursor: none;
+  }
+  .testimonial-card:hover { transform: translateY(-6px); }
+  .testimonial-card::before {
+    content: '\201C';
+    font-family: 'Noto Serif KR', serif;
+    font-size: 5rem;
+    color: var(--gold);
+    opacity: 0.25;
+    position: absolute;
+    top: 0.5rem; left: 1.5rem;
+    line-height: 1;
+  }
+  .testimonial-text {
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+    font-style: italic;
+  }
+  .testimonial-author { display: flex; align-items: center; gap: 0.8rem; }
+  .author-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rust));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .author-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .author-role { font-size: 0.75rem; color: var(--muted); }
+  .stars { color: var(--gold); font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 1rem; }
+
+  /* CTA */
+  #cta {
+    background: var(--ink);
+    padding: 7rem 8vw;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #cta::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,151,58,0.12) 0%, transparent 70%);
+  }
+  .cta-label { color: var(--gold); margin-bottom: 1rem; justify-content: center; }
+  .cta-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: var(--paper);
+    line-height: 1.2;
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+  .cta-sub {
+    font-size: 1rem;
+    color: rgba(245,240,232,0.6);
+    line-height: 1.8;
+    max-width: 520px;
+    margin: 0 auto 3rem;
+    position: relative;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .btn-light {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 1rem 2.4rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.25s;
+  }
+  .btn-light:hover { background: var(--gold); }
+  .btn-outline {
+    border: 1.5px solid rgba(245,240,232,0.3);
+    color: var(--paper);
+    padding: 1rem 2rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.25s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(245,240,232,0.08);
+    padding: 3rem 8vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer-logo {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.35);
+    letter-spacing: 0.05em;
+  }
+  .footer-links { display: flex; gap: 1.8rem; }
+  .footer-links a {
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.45);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    #hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 9rem 6vw 5rem; }
+    #about { grid-template-columns: 1fr; }
+    .about-right { margin-top: 2rem; }
+    .courses-grid { grid-template-columns: 1fr 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .process-steps::before { display: none; }
+    .testimonials-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .courses-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    section { padding: 5rem 5vw; }
+    #about, #process, #testimonials, #cta { padding: 5rem 6vw; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .process-steps { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .about-right { grid-template-columns: 1fr; }
+  }
+
+  /* Mobile nav */
+  .mobile-nav {
+    position: fixed;
+    inset: 0;
+    background: var(--ink);
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.4s ease;
+  }
+  .mobile-nav.open { transform: translateX(0); }
+  .mobile-nav a {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--paper);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-nav a:hover { color: var(--gold); }
+  .mobile-close {
+    position: absolute;
+    top: 1.5rem; right: 5vw;
+    background: none;
+    border: none;
+    color: var(--paper);
+    font-size: 1.5rem;
+    cursor: none;
+  }
+
+  /* Marquee */
+  .marquee-wrap {
+    background: var(--gold);
+    padding: 0.9rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-track span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding: 0 2rem;
+  }
+  .marquee-track span::before { content: '◆  '; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">AI<span>강사</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">소개</a></li>
+    <li><a href="#courses">강의</a></li>
+    <li><a href="#process">교육방식</a></li>
+    <li><a href="#testimonials">후기</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">수강 신청</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about" class="mobile-link">소개</a>
+  <a href="#courses" class="mobile-link">강의</a>
+  <a href="#process" class="mobile-link">교육방식</a>
+  <a href="#testimonials" class="mobile-link">후기</a>
+  <a href="#cta" class="mobile-link" style="color:var(--gold)">수강 신청</a>
+</div>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">생성형 AI 전문 강사</p>
+    <h1 class="hero-title">
+      AI를 활용해<br>
+      <em>업무를 혁신</em>하는<br>
+      실전 교육
+    </h1>
+    <p class="hero-desc">
+      ChatGPT, Claude, Midjourney 등 최신 생성형 AI 도구를 실무에 바로 적용할 수 있도록,
+      이론이 아닌 현장 중심의 교육을 제공합니다.
+    </p>
+    <div class="hero-actions">
+      <a href="#courses" class="btn-primary"><span>강의 살펴보기</span> <span class="arrow">→</span></a>
+      <a href="#about" class="btn-secondary">강사 소개</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">2,400+</span>
+        <span class="stat-label">수강생</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">만족도</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">6년+</span>
+        <span class="stat-label">강의 경력</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">150+</span>
+        <span class="stat-label">기업 강의</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-decor-line"></div>
+    <div class="hero-image-placeholder">
+      <div class="hero-portrait">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.5rem">
+          <div style="font-size:4rem">🧑‍💻</div>
+          <p style="font-family:'Noto Serif KR',serif;font-size:0.9rem;color:#7a7265;letter-spacing:0.05em">AI 전문 강사</p>
+        </div>
+      </div>
+      <div class="floating-tag">ChatGPT</div>
+      <div class="floating-tag">Midjourney</div>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>ChatGPT</span><span>Claude AI</span><span>Midjourney</span><span>Copilot</span>
+    <span>Stable Diffusion</span><span>Gemini</span><span>Perplexity</span><span>Sora</span>
+    <span>ChatGPT</span><span>Claude AI</span><span>Midjourney</span><span>Copilot</span>
+    <span>Stable Diffusion</span><span>Gemini</span><span>Perplexity</span><span>Sora</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div>
+    <div class="section-label reveal">강사 소개</div>
+    <h2 class="section-title reveal reveal-delay-1">AI 시대, 먼저 경험한<br>사람이 가르칩니다</h2>
+    <p class="section-sub reveal reveal-delay-2">
+      기업 현장에서 AI 도구를 직접 도입하고 운영한 경험을 바탕으로,
+      현실에 바로 적용 가능한 교육 커리큘럼을 설계합니다.
+    </p>
+    <ul class="about-list reveal reveal-delay-3">
+      <li>삼성, LG, 현대 등 대기업 임직원 대상 AI 활용 교육 진행</li>
+      <li>정부 부처 및 공공기관 디지털 전환 컨설팅 경험</li>
+      <li>AI 관련 저서 3권 출간 · 누적 판매 2만 부 이상</li>
+      <li>국내외 컨퍼런스 연사 40회 이상 참가</li>
+    </ul>
+  </div>
+  <div class="about-right reveal reveal-delay-2">
+    <div class="about-card">
+      <div class="about-card-icon">🤖</div>
+      <h4>생성형 AI 전문</h4>
+      <p>텍스트, 이미지, 영상 생성 AI를 실무에 연결하는 방법론 제시</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">📊</div>
+      <h4>데이터 분석</h4>
+      <p>AI 기반 데이터 분석으로 의사결정 속도를 10배 높이는 방법</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">✍️</div>
+      <h4>콘텐츠 자동화</h4>
+      <p>블로그, SNS, 리포트 자동 생성 워크플로우 구축</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">🏢</div>
+      <h4>기업 맞춤 교육</h4>
+      <p>업종별 실습 사례로 실무 적용률을 극대화하는 커리큘럼</p>
+    </div>
+  </div>
+</section>
+
+<!-- Courses -->
+<section id="courses">
+  <div class="courses-header">
+    <div>
+      <div class="section-label reveal">강의 프로그램</div>
+      <h2 class="section-title reveal reveal-delay-1">수준별 맞춤 커리큘럼</h2>
+    </div>
+    <p class="section-sub reveal reveal-delay-2" style="max-width:320px;text-align:right">
+      입문부터 심화까지 단계별로 AI 역량을 키울 수 있는 프로그램을 제공합니다.
+    </p>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card reveal">
+      <div class="course-level"><div class="course-level-dot"></div>입문</div>
+      <h3 class="course-title">생성형 AI<br>입문 과정</h3>
+      <p class="course-desc">AI가 처음인 분들을 위한 기초 과정. ChatGPT, Claude를 업무에 바로 활용하는 핵심 스킬을 습득합니다.</p>
+      <div class="course-meta">
+        <span class="course-meta-item">⏱ 8시간</span>
+        <span class="course-meta-item">👥 온·오프라인</span>
+      </div>
+      <div class="course-tags">
+        <span class="tag">ChatGPT</span>
+        <span class="tag">프롬프트 작성</span>
+        <span class="tag">업무 자동화</span>
+      </div>
+      <a href="#cta" class="course-link">자세히 보기 <span class="arrow">→</span></a>
+    </div>
+    <div class="course-card reveal reveal-delay-1">
+      <div class="course-level"><div class="course-level-dot"></div>중급</div>
+      <h3 class="course-title">AI 콘텐츠<br>제작 마스터</h3>
+      <p class="course-desc">텍스트, 이미지, 영상 생성 AI를 조합해 고품질 콘텐츠를 효율적으로 제작하는 실전 기술을 배웁니다.</p>
+      <div class="course-meta">
+        <span class="course-meta-item">⏱ 16시간</span>
+        <span class="course-meta-item">👥 온라인</span>
+      </div>
+      <div class="course-tags">
+        <span class="tag">Midjourney</span>
+        <span class="tag">Sora</span>
+        <span class="tag">마케팅</span>
+      </div>
+      <a href="#cta" class="course-link">자세히 보기 <span class="arrow">→</span></a>
+    </div>
+    <div class="course-card reveal reveal-delay-2">
+      <div class="course-level"><div class="course-level-dot"></div>고급</div>
+      <h3 class="course-title">기업 AI<br>전략 심화</h3>
+      <p class="course-desc">AI를 조직 전략과 연결해 업무 프로세스 혁신을 이끄는 리더 과정. 실제 사례 분석 포함.</p>
+      <div class="course-meta">
+        <span class="course-meta-item">⏱ 24시간</span>
+        <span class="course-meta-item">👥 오프라인</span>
+      </div>
+      <div class="course-tags">
+        <span class="tag">AI 전략</span>
+        <span class="tag">디지털 전환</span>
+        <span class="tag">리더십</span>
+      </div>
+      <a href="#cta" class="course-link">자세히 보기 <span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- Process -->
+<section id="process">
+  <div style="text-align:center;max-width:600px;margin:0 auto 0">
+    <div class="section-label reveal" style="justify-content:center">교육 방식</div>
+    <h2 class="section-title reveal reveal-delay-1">이론이 아닌 실전으로<br>배웁니다</h2>
+    <p class="section-sub reveal reveal-delay-2" style="margin:0 auto">현장에서 바로 쓸 수 있는 기술을 중심으로, 체계적인 4단계 학습법을 적용합니다.</p>
+  </div>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <h4 class="step-title">현황 진단</h4>
+      <p class="step-desc">수강생의 업무 환경과 AI 활용 수준을 파악해 맞춤형 교육 계획 수립</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <h4 class="step-title">개념 학습</h4>
+      <p class="step-desc">핵심 이론을 간결하게 정리하고 실제 사례와 함께 이해하기 쉽게 설명</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <h4 class="step-title">실습 적용</h4>
+      <p class="step-desc">각자의 업무 시나리오에 AI 도구를 직접 적용하는 핸즈온 실습 진행</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">04</div>
+      <h4 class="step-title">현장 내재화</h4>
+      <p class="step-desc">교육 이후 지속적인 Q&A와 피드백으로 실무 적용까지 완벽 지원</p>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <div class="section-label reveal">수강생 후기</div>
+    <h2 class="section-title reveal reveal-delay-1">현장에서 증명된<br>교육의 힘</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">단순 기술 설명이 아닌, 우리 업무에 어떻게 적용할지 구체적으로 알려줘서 교육 다음 날부터 바로 활용했습니다.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">김</div>
+        <div>
+          <div class="author-name">김지수</div>
+          <div class="author-role">마케팅 팀장 · 대기업</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">AI가 두렵게 느껴졌는데 이 수업을 듣고 나서 완전히 달라졌어요. 업무 시간이 절반으로 줄었고 퇴근이 빨라졌습니다.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#4a6741,#2d4a28)">박</div>
+        <div>
+          <div class="author-name">박성민</div>
+          <div class="author-role">기획자 · 스타트업</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">기업 교육 중 최고의 만족도를 기록했습니다. 현장 적용 사례 중심의 강의 덕분에 직원들의 반응이 매우 뜨거웠습니다.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#b84c2a,#8b3520)">이</div>
+        <div>
+          <div class="author-name">이현우</div>
+          <div class="author-role">HR 담당자 · 중견기업</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="section-label cta-label reveal">지금 시작하세요</div>
+  <h2 class="cta-title reveal reveal-delay-1">AI 시대에 앞서가는<br>첫걸음을 함께</h2>
+  <p class="cta-sub reveal reveal-delay-2">개인 수강부터 기업 단체 교육까지. 목적에 맞는 최적의 커리큘럼을 추천해 드립니다.</p>
+  <div class="cta-actions reveal reveal-delay-3">
+    <a href="mailto:contact@ai-instructor.kr" class="btn-light">📩 무료 상담 신청</a>
+    <a href="#courses" class="btn-outline">강의 목록 보기 →</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <a href="#" class="footer-logo">AI<span>강사</span></a>
+  <div class="footer-links">
+    <a href="#about">소개</a>
+    <a href="#courses">강의</a>
+    <a href="#testimonials">후기</a>
+    <a href="mailto:contact@ai-instructor.kr">문의</a>
+  </div>
+  <p class="footer-copy">© 2025 AI강사. All rights reserved.</p>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('cursorFollower');
+  let mx = 0, my = 0, fx = 0, fy = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 5 + 'px';
+    cursor.style.top = my - 5 + 'px';
+  });
+  function animateFollower() {
+    fx += (mx - fx - 18) * 0.12;
+    fy += (my - fy - 18) * 0.12;
+    follower.style.left = fx + 'px';
+    follower.style.top = fy + 'px';
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
+
+  document.querySelectorAll('a, button, .course-card, .testimonial-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2.5)';
+      follower.style.transform = 'scale(0.6)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      follower.style.transform = 'scale(1)';
+    });
+  });
+
+  // Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Mobile nav
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  const mobileClose = document.getElementById('mobileClose');
+  hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
+  mobileClose.addEventListener('click', () => mobileNav.classList.remove('open'));
+  document.querySelectorAll('.mobile-link').forEach(l => {
+    l.addEventListener('click', () => mobileNav.classList.remove('open'));
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Counter animation
+  function animateCount(el, target, duration = 1500) {
+    let start = null;
+    const suffix = el.textContent.replace(/[\d.]/g, '');
+    const isFloat = target % 1 !== 0;
+    function step(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const val = isFloat ? (ease * target).toFixed(0) : Math.floor(ease * target);
+      el.textContent = val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const statsObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const nums = e.target.querySelectorAll('.stat-num');
+        nums.forEach(n => {
+          const raw = n.textContent;
+          const num = parseFloat(raw.replace(/[^\d.]/g, ''));
+          animateCount(n, num);
+        });
+        statsObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const heroStats = document.querySelector('.hero-stats');
+  if (heroStats) statsObserver.observe(heroStats);
+</script>
+</body>
+</html>
